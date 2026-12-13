@@ -14,10 +14,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import app.podiumpodcasts.podium.api.http.ContentHttp
+import app.podiumpodcasts.podium.api.http.auth.LoginManager
 import app.podiumpodcasts.podium.background.PlaybackService
 import app.podiumpodcasts.podium.manager.DatabaseManager
 import app.podiumpodcasts.podium.ui.extractDeepLink
+import app.podiumpodcasts.podium.ui.helper.LocalContentHttp
 import app.podiumpodcasts.podium.ui.helper.LocalDatabase
+import app.podiumpodcasts.podium.ui.helper.LocalLoginManager
 import app.podiumpodcasts.podium.ui.helper.LocalSettingsRepository
 import app.podiumpodcasts.podium.ui.vm.MediaPlayerViewModel
 import com.google.common.util.concurrent.Futures.immediateFuture
@@ -30,6 +34,8 @@ class AppActivity : ComponentActivity() {
     }
 
     private val settingsRepository = SettingsRepository(this)
+    private val contentHttp by lazy { ContentHttp.get(this) }
+    private val loginManager by lazy { LoginManager.get(this) }
     private val mediaPlayerViewModel: MediaPlayerViewModel by viewModels()
 
     var mediaController: MediaController? = null
@@ -38,6 +44,7 @@ class AppActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         mediaPlayerViewModel.passDB(db)
+        lifecycle.addObserver(loginManager.uiLifecycle)
 
         val deepLink = intent.extractDeepLink()
 
@@ -61,7 +68,9 @@ class AppActivity : ComponentActivity() {
 
             CompositionLocalProvider(
                 LocalDatabase provides db,
-                LocalSettingsRepository provides settingsRepository
+                LocalSettingsRepository provides settingsRepository,
+                LocalContentHttp provides contentHttp,
+                LocalLoginManager provides loginManager
             ) {
                 PodiumApp(
                     deepLink

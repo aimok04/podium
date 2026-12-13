@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Sync
@@ -62,6 +63,7 @@ import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDebugKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsDownloadsAndStorageKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlaybackKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPrivacyKey
+import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsSavedLoginsKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsSynchronizationKey
 import app.podiumpodcasts.podium.ui.vm.RoamingWarningDialogState
 import app.podiumpodcasts.podium.ui.vm.SettingsViewModel
@@ -217,7 +219,7 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_appearance),
 
                     index = 0,
-                    count = 7,
+                    count = 8,
 
                     onClick = {
                         onPane(SettingsAppearanceKey())
@@ -237,7 +239,7 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_playback),
 
                     index = 1,
-                    count = 7,
+                    count = 8,
 
                     onClick = {
                         onPane(SettingsPlaybackKey())
@@ -257,7 +259,7 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_database_and_backup),
 
                     index = 2,
-                    count = 7,
+                    count = 8,
 
                     onClick = {
                         onPane(SettingsDatabaseKey())
@@ -277,7 +279,7 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_background_activity),
 
                     index = 3,
-                    count = 7,
+                    count = 8,
 
                     onClick = {
                         onPane(SettingsBackgroundActivityKey())
@@ -297,7 +299,7 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_downloads_and_storage),
 
                     index = 4,
-                    count = 7,
+                    count = 8,
 
                     onClick = {
                         onPane(SettingsDownloadsAndStorageKey())
@@ -321,7 +323,7 @@ fun SettingsRoute(
                     },
 
                     index = 5,
-                    count = 7,
+                    count = 8,
 
                     onClick = {
                         onPane(SettingsSynchronizationKey())
@@ -341,10 +343,30 @@ fun SettingsRoute(
                     label = stringResource(R.string.route_settings_privacy),
 
                     index = 6,
-                    count = 7,
+                    count = 8,
 
                     onClick = {
                         onPane(SettingsPrivacyKey())
+                    }
+                )
+            }
+
+            item {
+                SettingsListItem(
+                    icon = {
+                        Icon(
+                            Icons.Rounded.Key,
+                            stringResource(R.string.route_settings_saved_logins)
+                        )
+                    },
+
+                    label = stringResource(R.string.route_settings_saved_logins),
+
+                    index = 7,
+                    count = 8,
+
+                    onClick = {
+                        onPane(SettingsSavedLoginsKey())
                     }
                 )
             }

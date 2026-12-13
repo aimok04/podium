@@ -15,7 +15,7 @@ interface HttpDownloadClientResult {
 }
 
 class HttpDownloadClient(
-    val client: HttpClient = HttpClient { }
+    val client: HttpClient
 ) {
     suspend fun download(
         url: String,
@@ -50,8 +50,6 @@ class HttpDownloadClient(
         } catch(e: Exception) {
             e.printStackTrace()
             return HttpDownloadClientResult.Failure(e)
-        } finally {
-            client.close()
         }
     }
 }

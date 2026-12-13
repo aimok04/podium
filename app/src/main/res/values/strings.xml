@@ -19,6 +19,7 @@
     <string name="common_action_edit">Edit</string>
     <string name="common_action_enable_auto_download">Enable auto-download</string>
     <string name="common_action_expand">Expand</string>
+    <string name="common_action_hide_password">Hide password</string>
     <string name="common_action_login">Log in</string>
     <string name="common_action_logout">Log out</string>
     <string name="common_action_mark_as_played">Mark as played</string>
@@ -32,6 +33,7 @@
     <string name="common_action_seek_forward">Seek forward</string>
     <string name="common_action_select_country_code">Select country code</string>
     <string name="common_action_select_file">Select file</string>
+    <string name="common_action_show_password">Show password</string>
     <string name="common_action_subscribe">Subscribe</string>
     <string name="common_action_toggle_playback_speed">Toggle playback speed</string>
     <string name="common_action_undo">Undo</string>
@@ -80,11 +82,22 @@
 
     <string name="dialog_artwork_not_analyzed_yet_text">The artwork colors weren\'t analyzed yet. If you continue, the dynamic color scheme won\'t apply for this podcast.</string>
     <string name="dialog_artwork_not_analyzed_yet_title">Artwork colors not analyzed yet</string>
+    <string name="dialog_auth_previous_rejected">The username or password wasn\'t accepted. Please try again.</string>
+    <string name="dialog_auth_server_message">The server says: » %1$s «</string>
+    <string name="dialog_auth_text">%1$s requires a username and password.</string>
+    <string name="dialog_auth_title">Log in</string>
+    <string name="dialog_auth_unencrypted">This connection isn\'t encrypted (HTTP). Logging in sends your username and password as plain text, which others on the network could read.</string>
+    <string name="dialog_auth_username_invalid">The username can\'t contain a colon (:).</string>
     <string name="dialog_create_new_list_title">Create new list</string>
     <string name="dialog_delete_confirmation_all_data_will_be_lost">All data will be lost.</string>
     <string name="dialog_delete_confirmation_podcast">All data including play state, history and statistics will be lost.</string>
     <string name="dialog_delete_confirmation_text">Do you really want to delete » %1$s «?</string>
     <string name="dialog_edit_list_title">Edit list</string>
+    <string name="error_auth_credentials_rejected">%1$s didn\'t accept the username or password.</string>
+    <string name="error_auth_login_canceled">Logging in to %1$s was canceled.</string>
+    <string name="error_auth_login_required">%1$s requires you to log in.</string>
+    <string name="error_auth_unsupported_scheme">%1$s requires a login method that isn\'t supported.</string>
+    <string name="error_insecure_redirect">Didn\'t follow a redirect to %1$s because the connection would no longer be encrypted.</string>
 
     <string name="filter_downloaded">Downloaded</string>
     <string name="filter_downloaded_inverted">Not downloaded</string>
@@ -142,6 +155,10 @@
     <string name="route_home">Home</string>
     <string name="route_home_empty_text">Add a podcast via RSS or discover podcasts on the Discover page.</string>
     <string name="route_home_empty_title">Your library is quiet</string>
+    <plurals name="route_import_failed_podcasts">
+        <item quantity="one">%d podcast couldn\'t be imported.</item>
+        <item quantity="other">%d podcasts couldn\'t be imported.</item>
+    </plurals>
     <string name="route_import_invalid_file">Invalid file</string>
     <string name="route_import_invalid_file_text_opml">Please select a valid .opml file.</string>
     <string name="route_import_ompl">Import from .opml</string>
@@ -229,6 +246,10 @@
     <string name="route_settings_privacy_disable_apple_podcasts_api_description">podium will no longer use the Apple Podcasts API if enabled</string>
     <string name="route_settings_roaming_warning_description">Using data on foreign networks can result in significant roaming charges from your carrier. Do you want to continue?</string>
     <string name="route_settings_roaming_warning_title">Caution</string>
+    <string name="route_settings_saved_logins">Saved logins</string>
+    <string name="route_settings_saved_logins_empty_text">When a podcast server asks you to log in, your login is saved here.</string>
+    <string name="route_settings_saved_logins_empty_title">No saved logins</string>
+    <string name="route_settings_saved_logins_remove">Remove login</string>
     <string name="route_settings_synchronization">Synchronization</string>
     <string name="route_settings_synchronization_base_url">Base Url</string>
     <string name="route_settings_synchronization_enable">Enable synchronization</string>

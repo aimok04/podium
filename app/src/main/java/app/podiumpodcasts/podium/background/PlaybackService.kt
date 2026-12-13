@@ -6,12 +6,14 @@ import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaLibraryService
@@ -19,6 +21,9 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import app.podiumpodcasts.podium.R
 import app.podiumpodcasts.podium.SettingsRepository
+import app.podiumpodcasts.podium.api.http.ContentHttp
+import app.podiumpodcasts.podium.api.http.auth.AuthPromptPolicy
+import app.podiumpodcasts.podium.api.http.auth.LoginManager
 import app.podiumpodcasts.podium.background.notification.NewPodcastEpisodeNotification
 import app.podiumpodcasts.podium.background.worker.sync.PartialSynchronizationWorker
 import app.podiumpodcasts.podium.manager.DatabaseManager
@@ -106,7 +111,14 @@ class PlaybackService : MediaLibraryService() {
             settingsRepository.behavior.playerPlaybackSpeed.first()
         }
 
+        val contentHttp = ContentHttp.get(this)
+
         val player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(
+                    contentHttp.mediaDataSourceFactory(this, AuthPromptPolicy.PROMPT)
+                )
+            )
             .setSeekBackIncrementMs(seekBackIncrement)
             .setSeekForwardIncrementMs(seekForwardIncrement)
             .setAudioAttributes(
@@ -121,7 +133,12 @@ class PlaybackService : MediaLibraryService() {
 
         player.setPlaybackSpeed(playbackSpeed)
 
-        mediaSession = MediaLibrarySession.Builder(this, player, MediaLibrarySessionCallback(this))
+        mediaSession = MediaLibrarySession.Builder(
+            this,
+            PromptResumingPlayer(player, LoginManager.get(this)),
+            MediaLibrarySessionCallback(this, player)
+        )
+            .setBitmapLoader(contentHttp.mediaBitmapLoader(this))
             .setMediaButtonPreferences(buildMediaButtons(player))
             .setSessionActivity(
                 DeepLink.OpenMediaPlayer()
@@ -418,5 +435,29 @@ class PlaybackService : MediaLibraryService() {
             mediaSession = null
         }
         super.onDestroy()
+    }
+}
+
+// Resumes login prompts on every user start: prepare(), play() and setPlayWhenReady(true) from any controller
+// (app, notification, headset, car), also a retry after an error or a new episode while playing.
+@OptIn(UnstableApi::class)
+private class PromptResumingPlayer(
+    player: Player,
+    private val logins: LoginManager
+) : ForwardingPlayer(player) {
+
+    override fun prepare() {
+        logins.resume()
+        super.prepare()
+    }
+
+    override fun play() {
+        logins.resume()
+        super.play()
+    }
+
+    override fun setPlayWhenReady(playWhenReady: Boolean) {
+        if(playWhenReady) logins.resume()
+        super.setPlayWhenReady(playWhenReady)
     }
 }

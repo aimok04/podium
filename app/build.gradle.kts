@@ -66,6 +66,10 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        // okhttp-android calls android.util.Log.isLoggable while choosing its platform on first use
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 aboutLibraries {
@@ -134,6 +138,7 @@ dependencies {
     implementation(libs.ktor.client.logging)
 
     implementation(libs.ktor.client.okhttp)
+    implementation(libs.okhttp)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.ktor3)
@@ -145,6 +150,7 @@ dependencies {
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.media3.datasource.okhttp)
 
     implementation(libs.rssparser)
 
@@ -158,6 +164,7 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
+    implementation(libs.androidx.datastore.core)
     implementation(libs.androidx.datastore.preferences)
 
     // Background tasks
@@ -168,6 +175,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.okhttp.tls)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

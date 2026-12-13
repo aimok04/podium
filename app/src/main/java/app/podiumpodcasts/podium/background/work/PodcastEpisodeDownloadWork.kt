@@ -7,6 +7,8 @@ import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeDownloadState
 import app.podiumpodcasts.podium.api.download.HttpDownloadClient
 import app.podiumpodcasts.podium.api.download.HttpDownloadClientResult
+import app.podiumpodcasts.podium.api.http.ContentHttp
+import app.podiumpodcasts.podium.api.http.auth.AuthPromptPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -15,7 +17,9 @@ import kotlinx.coroutines.withContext
 class PodcastEpisodeDownloadWork(
     val context: Context,
     val db: AppDatabase,
-    val httpDownloadClient: HttpDownloadClient = HttpDownloadClient()
+    val httpDownloadClient: HttpDownloadClient = HttpDownloadClient(
+        ContentHttp.get(context).ktor(AuthPromptPolicy.NEVER)
+    )
 ) {
 
     val progressUpdateDelay = 250L

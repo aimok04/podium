@@ -20,9 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Login
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Password
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -49,7 +47,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -59,6 +56,8 @@ import app.podiumpodcasts.podium.background.worker.sync.FullSynchronizationWorke
 import app.podiumpodcasts.podium.background.worker.sync.PartialSynchronizationWorker
 import app.podiumpodcasts.podium.manager.SyncManager
 import app.podiumpodcasts.podium.ui.component.common.ExperimentalBadge
+import app.podiumpodcasts.podium.ui.component.common.PasswordField
+import app.podiumpodcasts.podium.ui.component.common.UsernameField
 import app.podiumpodcasts.podium.ui.component.settings.SettingsListItem
 import app.podiumpodcasts.podium.ui.component.settings.SettingsSwitchListItem
 import app.podiumpodcasts.podium.ui.formatPubDate
@@ -357,61 +356,22 @@ fun SettingsSynchronizationPane(
 
                         if(displayType.value == "gpodder") {
                             item {
-                                OutlinedTextField(
+                                UsernameField(
+                                    value = username.value,
+                                    onValueChange = { value -> username.value = value },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .animateItem(),
-
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Rounded.AccountCircle,
-                                            stringResource(R.string.common_username)
-                                        )
-                                    },
-                                    label = {
-                                        Text(stringResource(R.string.common_username))
-                                    },
-
-                                    singleLine = true,
-
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Email
-                                    ),
-
-                                    value = username.value,
-                                    onValueChange = { value ->
-                                        username.value = value
-                                    }
+                                        .animateItem()
                                 )
                             }
 
                             item {
-                                OutlinedTextField(
+                                PasswordField(
+                                    value = password.value,
+                                    onValueChange = { value -> password.value = value },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .animateItem(),
-
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Rounded.Password,
-                                            stringResource(R.string.common_password)
-                                        )
-                                    },
-                                    label = {
-                                        Text(stringResource(R.string.common_password))
-                                    },
-
-                                    singleLine = true,
-                                    visualTransformation = PasswordVisualTransformation(),
-
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Password
-                                    ),
-
-                                    value = password.value,
-                                    onValueChange = { value ->
-                                        password.value = value
-                                    }
+                                        .animateItem()
                                 )
                             }
 

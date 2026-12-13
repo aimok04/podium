@@ -10,6 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.podiumpodcasts.podium.SettingsRepository
+import app.podiumpodcasts.podium.api.http.ContentHttp
 import app.podiumpodcasts.podium.api.sync.model.result.SyncResult
 import app.podiumpodcasts.podium.manager.AddPodcastResult
 import app.podiumpodcasts.podium.manager.DatabaseManager
@@ -27,7 +28,7 @@ class FullSynchronizationWorker(
     val db by lazy { DatabaseManager.build(context) }
     val settingsRepository: SettingsRepository = SettingsRepository(context)
 
-    val podcastManager = PodcastManager(db)
+    val podcastManager = PodcastManager(db, ContentHttp.get(context).backgroundFeedClient())
 
     override suspend fun doWork(): Result {
         val isEnabled = settingsRepository.sync.enable.first()

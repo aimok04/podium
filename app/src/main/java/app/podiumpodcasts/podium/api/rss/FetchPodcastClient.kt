@@ -27,7 +27,7 @@ interface FetchPodcastClientResult {
 }
 
 class FetchPodcastClient(
-    val client: HttpClient = HttpClient { }
+    val client: HttpClient
 ) {
     suspend fun fetch(
         origin: String,

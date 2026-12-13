@@ -11,10 +11,9 @@ import app.podiumpodcasts.podium.utils.rss.toPodcastEpisode
 
 class SingularPodcastUpdateWork(
     val context: Context,
-    val db: AppDatabase
+    val db: AppDatabase,
+    private val fetchPodcastClient: FetchPodcastClient
 ) {
-
-    private val fetchPodcastClient = FetchPodcastClient()
 
     suspend fun doWork(
         oldPodcast: PodcastModel

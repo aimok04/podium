@@ -45,6 +45,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -52,10 +53,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.podiumpodcasts.podium.R
 import app.podiumpodcasts.podium.ui.dialog.ShimmerAsyncImage
+import app.podiumpodcasts.podium.ui.helper.LocalContentHttp
 import app.podiumpodcasts.podium.ui.helper.LocalDatabase
 import app.podiumpodcasts.podium.ui.theme.Typography
 import app.podiumpodcasts.podium.ui.vm.AddPodcastState
 import app.podiumpodcasts.podium.ui.vm.AddPodcastViewModel
+import app.podiumpodcasts.podium.utils.userMessage
 import coil3.compose.AsyncImagePainter
 import coil3.toBitmap
 import com.materialkolor.DynamicMaterialExpressiveTheme
@@ -72,8 +75,10 @@ fun AddPodcastView(
 ) {
     val scope = rememberCoroutineScope()
 
+    val context = LocalContext.current
     val db = LocalDatabase.current
-    val vm = remember { AddPodcastViewModel(db) }
+    val contentHttp = LocalContentHttp.current
+    val vm = remember { AddPodcastViewModel(db, contentHttp) }
 
     LaunchedEffect(predefinedUrl) {
         if(predefinedUrl == null) return@LaunchedEffect
@@ -315,7 +320,7 @@ fun AddPodcastView(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = state.reason
+                    text = state.cause.userMessage(context)
                 )
             }
         }

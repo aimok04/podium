@@ -121,6 +121,7 @@ import app.podiumpodcasts.podium.ui.dialog.DeleteConfirmationDialog
 import app.podiumpodcasts.podium.ui.dialog.ShimmerAsyncImage
 import app.podiumpodcasts.podium.ui.dialog.bottomsheet.PodcastSettingsBottomSheet
 import app.podiumpodcasts.podium.ui.formatFileSize
+import app.podiumpodcasts.podium.ui.helper.LocalContentHttp
 import app.podiumpodcasts.podium.ui.helper.LocalDatabase
 import app.podiumpodcasts.podium.ui.theme.Typography
 import app.podiumpodcasts.podium.ui.vm.PodcastDetailViewModel
@@ -149,10 +150,11 @@ fun PodcastDetailView(
     val scope = rememberCoroutineScope()
 
     val db = LocalDatabase.current
+    val contentHttp = LocalContentHttp.current
     val activity = LocalActivity.current as AppActivity
 
     val vm = viewModel(key = podcast.origin) {
-        PodcastDetailViewModel(db, podcast)
+        PodcastDetailViewModel(db, podcast, contentHttp)
     }
 
     val subscription = vm.subscription.collectAsState(null)
