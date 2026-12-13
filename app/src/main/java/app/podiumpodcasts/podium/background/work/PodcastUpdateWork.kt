@@ -3,14 +3,14 @@ package app.podiumpodcasts.podium.background.work
 import android.content.Context
 import app.podiumpodcasts.podium.SettingsRepository
 import app.podiumpodcasts.podium.api.db.AppDatabase
-import app.podiumpodcasts.podium.api.rss.FetchPodcastClient
+import app.podiumpodcasts.podium.api.http.ContentHttp
 import app.podiumpodcasts.podium.api.rss.FetchPodcastClientResult
 import app.podiumpodcasts.podium.background.notification.DebugUpdateNotification
 import app.podiumpodcasts.podium.background.notification.NewPodcastEpisodeNotification
 import app.podiumpodcasts.podium.manager.DownloadManager
 import app.podiumpodcasts.podium.utils.rss.toPodcastEpisode
 import coil3.Bitmap
-import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -27,7 +27,7 @@ class PodcastUpdateWork(
     val settingsRepository: SettingsRepository = SettingsRepository(context)
 ) {
 
-    val fetchPodcastClient = FetchPodcastClient()
+    val fetchPodcastClient = ContentHttp.get(context).backgroundFeedClient()
 
     var imageBitmapMap = mutableMapOf<String, Bitmap>()
 
@@ -133,7 +133,7 @@ class PodcastUpdateWork(
         if(imageBitmapMap.contains(rssChannel.image!!.url))
             return imageBitmapMap[rssChannel.image!!.url]
 
-        val loader = ImageLoader(context)
+        val loader = SingletonImageLoader.get(context)
 
         val request = ImageRequest.Builder(context)
             .data(rssChannel.image!!.url)

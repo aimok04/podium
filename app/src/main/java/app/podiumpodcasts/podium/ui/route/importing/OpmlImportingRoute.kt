@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -61,6 +62,7 @@ import app.podiumpodcasts.podium.ui.component.layout.ErrorLayout
 import app.podiumpodcasts.podium.ui.component.layout.InfoLayout
 import app.podiumpodcasts.podium.ui.component.layout.LoadingLayout
 import app.podiumpodcasts.podium.ui.component.layout.StateIconLayout
+import app.podiumpodcasts.podium.ui.helper.LocalContentHttp
 import app.podiumpodcasts.podium.ui.helper.LocalDatabase
 import app.podiumpodcasts.podium.ui.theme.Typography
 import app.podiumpodcasts.podium.ui.vm.importing.OpmlImportingViewModel
@@ -73,6 +75,7 @@ fun OpmlImportingRoute(
 ) {
     val context = LocalContext.current
     val db = LocalDatabase.current
+    val contentHttp = LocalContentHttp.current
 
     val vm = remember { OpmlImportingViewModel() }
 
@@ -135,7 +138,7 @@ fun OpmlImportingRoute(
                             containerColor = BottomAppBarDefaults.bottomAppBarFabColor,
                             elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation(),
                             onClick = {
-                                vm.add(context, PodcastManager(db))
+                                vm.add(context, PodcastManager(db, contentHttp.userFeedClient()))
                             }
                         ) {
                             Icon(Icons.Rounded.Add, stringResource(R.string.common_action_add))
@@ -312,12 +315,26 @@ fun OpmlImportingRoute(
                         )
                     }
 
-                    is State.Done -> {
+                    is State.Done -> if(state.failed == 0) {
                         StateIconLayout(
                             icon = Icons.Rounded.Check,
                             contentDescription = stringResource(R.string.common_done)
                         ) {
                             onBack()
+                        }
+                    } else {
+                        ErrorLayout(
+                            title = {
+                                pluralStringResource(
+                                    R.plurals.route_import_failed_podcasts,
+                                    state.failed,
+                                    state.failed
+                                )
+                            }
+                        ) {
+                            Button(onClick = onBack) {
+                                Text(stringResource(R.string.common_done))
+                            }
                         }
                     }
                 }

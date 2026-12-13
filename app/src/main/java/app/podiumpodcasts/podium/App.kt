@@ -2,6 +2,7 @@ package app.podiumpodcasts.podium
 
 import android.app.Application
 import android.content.Context
+import app.podiumpodcasts.podium.api.http.ContentHttp
 import app.podiumpodcasts.podium.background.worker.NightlyWorker
 import app.podiumpodcasts.podium.background.worker.PeriodicPodcastUpdateWorker
 import app.podiumpodcasts.podium.background.worker.sync.PartialSynchronizationWorker
@@ -41,7 +42,7 @@ class App : Application(), SingletonImageLoader.Factory {
     }
 
     override fun newImageLoader(context: Context): ImageLoader {
-        return ImageLoader.Builder(context)
+        return ContentHttp.get(context).imageLoaderBuilder(context)
             .logger(DebugLogger())
             .crossfade(true)
             .build()

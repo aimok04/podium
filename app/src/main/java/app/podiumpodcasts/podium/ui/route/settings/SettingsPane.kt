@@ -23,6 +23,8 @@ import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlaybackKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPlaybackPane
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPrivacyKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsPrivacyPane
+import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsSavedLoginsKey
+import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsSavedLoginsPane
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsSynchronizationKey
 import app.podiumpodcasts.podium.ui.route.settings.pane.SettingsSynchronizationPane
 import kotlinx.serialization.Serializable
@@ -111,6 +113,14 @@ fun SettingsPane(
 
         is SettingsPrivacyKey -> {
             SettingsPrivacyPane(
+                navigationIcon = {
+                    NavigationIcon()
+                }
+            )
+        }
+
+        is SettingsSavedLoginsKey -> {
+            SettingsSavedLoginsPane(
                 navigationIcon = {
                     NavigationIcon()
                 }

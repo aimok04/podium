@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -66,10 +67,12 @@ import app.podiumpodcasts.podium.ui.component.layout.ErrorLayout
 import app.podiumpodcasts.podium.ui.component.layout.LoadingLayout
 import app.podiumpodcasts.podium.ui.component.layout.StateIconLayout
 import app.podiumpodcasts.podium.ui.dialog.ShimmerAsyncImage
+import app.podiumpodcasts.podium.ui.helper.LocalContentHttp
 import app.podiumpodcasts.podium.ui.helper.LocalDatabase
 import app.podiumpodcasts.podium.ui.theme.Typography
 import app.podiumpodcasts.podium.ui.vm.PodcastPreviewState
 import app.podiumpodcasts.podium.ui.vm.PodcastPreviewViewModel
+import app.podiumpodcasts.podium.utils.userMessage
 import coil3.compose.AsyncImagePainter
 import com.materialkolor.DynamicMaterialExpressiveTheme
 import dev.chrisbanes.haze.hazeEffect
@@ -82,8 +85,10 @@ fun PodcastPreviewView(
     onOpenPodcast: (podcast: PodcastModel) -> Unit,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
     val db = LocalDatabase.current
-    val vm = remember { PodcastPreviewViewModel(db, podcast) }
+    val contentHttp = LocalContentHttp.current
+    val vm = remember { PodcastPreviewViewModel(db, podcast, contentHttp) }
 
     val expandedFab by remember { derivedStateOf { vm.listState.firstVisibleItemScrollOffset < 100 } }
 
@@ -326,7 +331,7 @@ fun PodcastPreviewView(
 
                     is PodcastPreviewState.Error -> {
                         ErrorLayout {
-                            Text(state.reason)
+                            Text(state.cause.userMessage(context))
                         }
                     }
                 }

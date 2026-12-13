@@ -17,10 +17,9 @@ interface AddPodcastResult {
 }
 
 class PodcastManager(
-    val db: AppDatabase
+    val db: AppDatabase,
+    private val fetchPodcastClient: FetchPodcastClient
 ) {
-
-    private val fetchPodcastClient = FetchPodcastClient()
 
     suspend fun addPodcast(
         origin: String,

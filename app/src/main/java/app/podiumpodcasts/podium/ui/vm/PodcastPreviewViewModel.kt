@@ -11,12 +11,14 @@ import androidx.lifecycle.viewModelScope
 import app.podiumpodcasts.podium.api.apple.ApplePodcastClient
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.PodcastModel
+import app.podiumpodcasts.podium.api.http.ContentHttp
 import app.podiumpodcasts.podium.api.model.PodcastPreviewModel
 import app.podiumpodcasts.podium.manager.AddPodcastResult
 import app.podiumpodcasts.podium.manager.PodcastManager
 import coil3.compose.AsyncImagePainter
 import coil3.toBitmap
 import com.materialkolor.ktx.themeColorOrNull
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,16 +32,15 @@ interface PodcastPreviewState {
     ) : PodcastPreviewState
 
     open class Error(
-        val reason: String
+        val cause: Throwable
     ) : PodcastPreviewState
 }
 
 class PodcastPreviewViewModel(
     val db: AppDatabase,
-    val podcastPreview: PodcastPreviewModel
+    val podcastPreview: PodcastPreviewModel,
+    private val contentHttp: ContentHttp
 ) : ViewModel() {
-
-    val podcastManager = PodcastManager(db)
 
     val listState = LazyListState()
 
@@ -71,7 +72,7 @@ class PodcastPreviewViewModel(
             state = PodcastPreviewState.Loading()
 
             try {
-                val result = podcastManager.addPodcast(
+                val result = PodcastManager(db, contentHttp.userFeedClient()).addPodcast(
                     origin = podcastPreview.fetchUrl,
                     seedColor = seedColor
                 )
@@ -83,9 +84,11 @@ class PodcastPreviewViewModel(
                     is AddPodcastResult.Created ->
                         state = PodcastPreviewState.Done(result.podcast)
                 }
+            } catch(e: CancellationException) {
+                throw e
             } catch(e: Exception) {
                 e.printStackTrace()
-                state = PodcastPreviewState.Error(e.toString())
+                state = PodcastPreviewState.Error(e)
             }
         }
     }

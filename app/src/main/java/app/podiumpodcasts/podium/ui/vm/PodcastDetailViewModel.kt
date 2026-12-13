@@ -21,13 +21,16 @@ import app.podiumpodcasts.podium.api.db.dao.PodcastEpisodesOrder
 import app.podiumpodcasts.podium.api.db.dao.PodcastEpisodesOrderBy
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeBundle
 import app.podiumpodcasts.podium.api.db.model.PodcastModel
+import app.podiumpodcasts.podium.api.http.ContentHttp
 import app.podiumpodcasts.podium.background.work.SingularPodcastUpdateWork
 import app.podiumpodcasts.podium.manager.SubscriptionManager
 import app.podiumpodcasts.podium.ui.component.model.podcast.PodcastSearchFilterOrderBarState
 import app.podiumpodcasts.podium.ui.view.model.Destinations
+import app.podiumpodcasts.podium.utils.userMessage
 import coil3.Image
 import coil3.asDrawable
 import com.materialkolor.ktx.themeColorOrNull
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -45,7 +48,8 @@ private data class QueryBundle(
 
 class PodcastDetailViewModel(
     val db: AppDatabase,
-    val podcast: PodcastModel
+    val podcast: PodcastModel,
+    private val contentHttp: ContentHttp
 ) : ViewModel() {
 
     val subscriptionManager = SubscriptionManager(
@@ -97,8 +101,14 @@ class PodcastDetailViewModel(
 
     fun updatePodcast(context: Context, podcast: PodcastModel) {
         viewModelScope.launch {
-            SingularPodcastUpdateWork(context, db)
-                .doWork(podcast)
+            try {
+                SingularPodcastUpdateWork(context, db, contentHttp.userFeedClient()).doWork(podcast)
+            } catch(e: CancellationException) {
+                throw e
+            } catch(e: Exception) {
+                e.printStackTrace()
+                snackbarHostState.showSnackbar(e.userMessage(context))
+            }
         }
     }
 

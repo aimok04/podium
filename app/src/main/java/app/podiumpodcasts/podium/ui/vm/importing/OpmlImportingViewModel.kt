@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.opml.model.OpmlFile
 import app.podiumpodcasts.podium.manager.PodcastManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -18,7 +19,7 @@ interface State {
     data class InvalidFile(val reason: String) : State
     data class SelectOutlines(val file: OpmlFile) : State
     object Unpacking : State
-    object Done : State
+    data class Done(val failed: Int) : State
 }
 
 class OpmlImportingViewModel : ViewModel() {
@@ -70,15 +71,24 @@ class OpmlImportingViewModel : ViewModel() {
         state.value = State.Unpacking
 
         viewModelScope.launch(Dispatchers.IO) {
+            var failed = 0
+
             for(origin in selectedOrigins) {
-                podcastManager.addPodcast(
-                    origin = origin,
-                    seedColor = null
-                )
+                try {
+                    podcastManager.addPodcast(
+                        origin = origin,
+                        seedColor = null
+                    )
+                } catch(e: CancellationException) {
+                    throw e
+                } catch(e: Exception) {
+                    e.printStackTrace()
+                    failed++
+                }
             }
 
             withContext(Dispatchers.Main) {
-                state.value = State.Done
+                state.value = State.Done(failed)
             }
         }
     }

@@ -10,12 +10,13 @@ import app.podiumpodcasts.podium.api.apple.ApplePodcastClient
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeModel
 import app.podiumpodcasts.podium.api.db.model.PodcastModel
-import app.podiumpodcasts.podium.api.rss.FetchPodcastClient
+import app.podiumpodcasts.podium.api.http.ContentHttp
 import app.podiumpodcasts.podium.api.rss.FetchPodcastClientResult
 import app.podiumpodcasts.podium.manager.AddPodcastResult
 import app.podiumpodcasts.podium.manager.PodcastManager
 import app.podiumpodcasts.podium.utils.rss.toPodcast
 import app.podiumpodcasts.podium.utils.rss.toPodcastEpisode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 interface AddPodcastState {
@@ -36,17 +37,15 @@ interface AddPodcastState {
     ) : AddPodcastState
 
     open class Error(
-        val reason: String
+        val cause: Throwable
     ) : AddPodcastState
 }
 
 class AddPodcastViewModel(
-    val db: AppDatabase
+    val db: AppDatabase,
+    private val contentHttp: ContentHttp
 ) : ViewModel() {
 
-    val podcastManager = PodcastManager(db)
-
-    val fetchPodcastClient = FetchPodcastClient()
     val applePodcastClient = ApplePodcastClient()
 
     var state by mutableStateOf<AddPodcastState>(AddPodcastState.Idle())
@@ -59,7 +58,7 @@ class AddPodcastViewModel(
             state = AddPodcastState.Loading()
 
             try {
-                val response = fetchPodcastClient.fetchNoCache(origin)
+                val response = contentHttp.userFeedClient().fetchNoCache(origin)
 
                 if(response !is FetchPodcastClientResult.Success)
                     throw Exception(response.toString())
@@ -74,11 +73,11 @@ class AddPodcastViewModel(
                     podcast = podcast,
                     episodes = episodes
                 )
+            } catch(e: CancellationException) {
+                throw e
             } catch(e: Exception) {
                 e.printStackTrace()
-                state = AddPodcastState.Error(
-                    reason = e.toString()
-                )
+                state = AddPodcastState.Error(e)
             }
         }
     }
@@ -90,7 +89,7 @@ class AddPodcastViewModel(
                     val podcast = (state as AddPodcastState.Preview).podcast
                     val episodes = (state as AddPodcastState.Preview).episodes
 
-                    val result = podcastManager.addPodcast(
+                    val result = PodcastManager(db, contentHttp.userFeedClient()).addPodcast(
                         podcast = podcast,
                         episodes = episodes,
                         seedColor = seedColor
@@ -104,13 +103,13 @@ class AddPodcastViewModel(
                             AddPodcastState.Done(result.podcast)
 
                         else ->
-                            AddPodcastState.Error("UNHANDLED_RESPONSE")
+                            AddPodcastState.Error(IllegalStateException("UNHANDLED_RESPONSE"))
                     }
+                } catch(e: CancellationException) {
+                    throw e
                 } catch(e: Exception) {
                     e.printStackTrace()
-                    state = AddPodcastState.Error(
-                        reason = e.toString()
-                    )
+                    state = AddPodcastState.Error(e)
                 }
             }
         }

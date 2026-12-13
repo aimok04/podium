@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import coil3.Bitmap
-import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -40,7 +40,7 @@ class FixSeedColorsWork(
     }
 
     suspend fun loadBitmap(imageUrl: String): Bitmap? {
-        val loader = ImageLoader(context)
+        val loader = SingletonImageLoader.get(context)
 
         val request = ImageRequest.Builder(context)
             .data(imageUrl)

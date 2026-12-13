@@ -56,7 +56,8 @@ enum class LibraryTabs(
 
 @UnstableApi
 class MediaLibrarySessionCallback(
-    val service: PlaybackService
+    val service: PlaybackService,
+    private val exoPlayer: ExoPlayer
 ) : MediaLibrarySession.Callback {
 
     private val scope = CoroutineScope(Dispatchers.Main) + Job()
@@ -130,7 +131,7 @@ class MediaLibrarySessionCallback(
 
             COMMAND_SET_SEEK_BACK_INCREMENT -> {
                 val increment = customCommand.customExtras.getLong("increment")
-                (session.player as? ExoPlayer)?.setSeekBackIncrementMs(increment)
+                exoPlayer.setSeekBackIncrementMs(increment)
 
                 return Futures.immediateFuture(
                     SessionResult(SessionResult.RESULT_SUCCESS)
@@ -139,7 +140,7 @@ class MediaLibrarySessionCallback(
 
             COMMAND_SET_SEEK_FORWARD_INCREMENT -> {
                 val increment = customCommand.customExtras.getLong("increment")
-                (session.player as? ExoPlayer)?.setSeekForwardIncrementMs(increment)
+                exoPlayer.setSeekForwardIncrementMs(increment)
 
                 return Futures.immediateFuture(
                     SessionResult(SessionResult.RESULT_SUCCESS)
